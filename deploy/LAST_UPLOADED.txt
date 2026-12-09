@@ -1,11 +1,11 @@
-# สถานะ deploy pickup บน server production (อัปเดตเมื่อผู้ใช้แจ้งว่าอัปโหลดแล้ว)
-package=2026-11-28-pickup
-recorded=2026-11-28T00:00:00+00:00
+# สถานะ deploy บน server production (อัปเดตเมื่อผู้ใช้แจ้งว่าอัปโหลดแล้ว)
+package=2026-12-09-r1-vendor-filter-part-redesign
+recorded=2026-12-09T14:55:00+07:00
 note=แพ็กถัดไป (incremental) รวมเฉพาะไฟล์ที่ MD5 เปลี่ยนจากรายการด้านล่าง
 
 path | md5
 ------------------------------------------------------------------------
-css/inventory-ui.css | 789cd0e611eb82437427728be99476f0
+css/inventory-ui.css | 4d2b5c9386370d1266b3b65b87ec9f14
 css/pickup-prep.css | a917de13d7f9db19d03fcfae0165b9d6
 formula_manage.php | 03d56be43ab4e7ac6eb9bf2250a5eb9f
 images/pickup-lift-walk-1.gif | 5f5371eb0425171b12190f5285dde3fd
@@ -21,10 +21,11 @@ inventory_request_timing.php | af6a344ee3308ed6c958293661852150
 inventory_session_actor.php | 37fb7aecf8c6b431582e030d97753b2a
 inventory_ui_fonts.php | 21dd4ef741cb97df16cd7cede2727898
 inventory_ui_head.php | 65100d74c96179cdcf31f175cede228b
-inventory_version.php | a0218afe729cd444a3fd15ebb3b2ad06
+inventory_version.php | 22bdd83595ba1e317fdf655c012ad361
 js/pickup-lift-call.js | 004dec8ac7ebec6079b3fd200e372155
 list_stock.php | 138433d500436d7d90fa6be9917ea22a
 part_add.php | 6eb20d0d553d04942ee64b899a08e0ad
+part_edit.php | 91a454794427d0774ec54b58b6466175
 part_save.php | 6c19e39937c380bb6b252a2a393b79fa
 pickup_constants.php | 74c206418362b488bd5e9de312498335
 pickup_document_lines.php | d4a9d8244295f9bda45734ca5702ba8a
@@ -59,7 +60,7 @@ stock_add_history.php | f128de6c17452dd540633676e873673e
 stock_log_edit.php | 6a0a42152fbe1d592aed6f9db6d9ca83
 stock_log_save.php | d325b02f2d523a343862471ba50833b3
 stock_flash.php | 36dd377c40e4534fb255ebb96a3d821d
-stock_overview.php | 3ae5612f9718262ab29c8f1c63a85ce5
+stock_overview.php | 1ebdde2a97691846ac07f278aac10ea6
 stock_save.php | 9a8c0834443aeba8e66b3f89b375ad3e
 title-h.php | a677ad9323c77f75348ca2892f44cdbf
 vendor_add.php | ccb1690215270749869e1aea26023aac

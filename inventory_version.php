@@ -7,11 +7,11 @@
  */
 
 if (!defined('INVENTORY_RELEASE_VERSION')) {
-    define('INVENTORY_RELEASE_VERSION', '2026.11.28-r5');
+    define('INVENTORY_RELEASE_VERSION', '2026.12.09-r1');
 }
 
 if (!defined('INVENTORY_RELEASE_DATE')) {
-    define('INVENTORY_RELEASE_DATE', '2026-11-28');
+    define('INVENTORY_RELEASE_DATE', '2026-12-09');
 }
 
 if (!defined('INVENTORY_APP_META_LABEL')) {

@@ -1,0 +1,10 @@
+# MANIFEST — Inventory — Vendor filter + Part edit redesign
+# สร้างเมื่อ: 2026-12-09 14:55:38
+# ใช้เปรียบเทียบ MD5 บน server หลัง copy
+
+relative_path | bytes | md5 | modified
+------------------------------------------------------------------------
+www/inventory_version.php | 1147 | 22bdd83595ba1e317fdf655c012ad361 | 2026-12-09 14:55:28
+www/stock_overview.php | 33060 | 1ebdde2a97691846ac07f278aac10ea6 | 2026-12-09 14:55:28
+www/part_edit.php | 14034 | 91a454794427d0774ec54b58b6466175 | 2026-12-09 14:55:28
+www/css/inventory-ui.css | 77125 | 4d2b5c9386370d1266b3b65b87ec9f14 | 2026-12-09 14:55:29

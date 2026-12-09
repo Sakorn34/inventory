@@ -3,486 +3,243 @@ require_once __DIR__ . '/connect.php';
 require_once __DIR__ . '/inventory_session_actor.php';
 header('Content-Type: text/html; charset=UTF-8');
 @setlocale(LC_TIME, 'th_TH.UTF-8', 'th_TH', 'tha');
-?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.min.css">
-<link type="text/css" rel="stylesheet" href="css.css" />
-<link rel="stylesheet" type="text/css" href="css/smoothness/jquery-ui-1.7.2.custom.css">  
-<title>แก้ไขข้อมูล Part</title>
-<script type="text/javascript" src="js/jquery-1.3.2.min.js"></script>  
-<script type="text/javascript" src="js/jquery-ui-1.7.2.custom.min.js"></script>  
-<script type="text/javascript" src="js/jquery.maskedinput-1.2.1.js"></script>
-<script type="text/javascript" src="js/jquery-3.5.1.min.js"></script>
-<script type="text/javascript" src="js/jquery-add_object.min.js"></script>
 
-<script type="text/javascript">
+$h = static function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
 
-function save_job(){
-//	document.getElementById("form_part").submit();
-	
-		if(document.getElementById("part_name").value == ""){ 
-			alert("กรุณากรอกข้อมูลให้ครบถ้วน");
-			document.getElementById("part_name").focus();
-			return;
-		}
-		
-		if(document.getElementById("part_amount").value == ""){ 
-			alert("กรุณากรอกข้อมูลให้ครบถ้วน");
-			document.getElementById("part_amount").focus();
-			return;
-		}
+$part_id = isset($_GET['part_id']) ? (int) $_GET['part_id'] : 0;
 
-		if(document.getElementById("part_min_alert").value == ""){ 
-			alert("กรุณากรอกข้อมูลให้ครบถ้วน");
-			document.getElementById("part_min_alert").focus();
-			return;
-		}
-
-		if(document.getElementById("part_price").value == ""){ 
-			alert("กรุณากรอกข้อมูลให้ครบถ้วน");
-			document.getElementById("part_price").focus();
-			return;
-		}
-
-		if(document.getElementById("part_by").value == ""){ 
-			alert("กรุณากรอกข้อมูลให้ครบถ้วน");
-			document.getElementById("part_by").focus();
-			return;
-		}
-
-		document.getElementById("form_part").submit();
-					
-	}
-
-function delete_part(){
-	var partName = document.getElementById("part_name").value;
-	var partId = document.getElementById("part_id").value;
-	var message = "ต้องการลบ Part นี้ใช่หรือไม่?\n\n";
-	message += "ID: " + partId + "\n";
-	message += "ชื่อ: " + partName + "\n\n";
-	message += "การลบไม่สามารถย้อนกลับได้";
-
-	if (!confirm(message)) {
-		return;
-	}
-
-	document.getElementById("form_part_delete").submit();
-}
-
-//Search ?????  Enduser / ????????
-$(document.getElementById("user_company")).ready(function(){
-    $('.search-box-user input[type="text"]').on("keyup input", function(){
-        /* Get input value on change */
-        var inputVal = $(this).val();
-        var resultDropdown = $(this).siblings(".result");
-        if(inputVal.length){
-            $.get("search_cusname.php", {term: inputVal}).done(function(data){
-                resultDropdown.html(data);  // Display the returned data in browser
-            });
-        } else{  resultDropdown.empty(); }
-	});
-	
-    // Set search input value on click of result item
-    $(document).on("click", ".result p", function(){
-        $(this).parents(".search-box-user").find('input[type="text"]').val($(this).text());
-        $(this).parent(".result").empty();
-    });
-});
-
-//Search ????? ??.
-$(document.getElementById("security_company")).ready(function(){
-
-    $('.search-box-sec input[type="text"]').on("keyup input", function(){
-        /* Get input value on change */
-        var inputVal = $(this).val();
-        var resultDropdown = $(this).siblings(".result_sec");
-        if(inputVal.length){
-            $.get("search_cusname.php", {term: inputVal}).done(function(data){
-                resultDropdown.html(data);  // Display the returned data in browser
-            });
-        } else{  resultDropdown.empty(); }
-    });
-    // Set search input value on click of result item
-    $(document).on("click", ".result_sec p", function(){
-        $(this).parents(".search-box-sec").find('input[type="text"]').val($(this).text());
-        $(this).parent(".result_sec").empty();
-    });
-});
-
-//select s/n spare 1
-$(document.getElementById("pd_sp1")).ready(function(){
-     $("select#pd_sp1").change(function(){ $.get("list_sn_spare.php",{ pd_sp1:$(this).val() },
-		 function(data) { $("select#sn_sp1").html(data);  });
-      }); 
-});
-//select s/n spare 2
-$(document.getElementById("pd_sp2")).ready(function(){
-     $("select#pd_sp2").change(function(){ $.get("list_sn_spare.php",{ pd_sp2:$(this).val() },
-		 function(data) { $("select#sn_sp2").html(data);  });
-      }); 
-});
-//select s/n spare 3
-$(document.getElementById("pd_sp3")).ready(function(){
-     $("select#pd_sp3").change(function(){ $.get("list_sn_spare.php",{ pd_sp3:$(this).val() },
-		 function(data) { $("select#sn_sp3").html(data);  });
-      }); 
-});
-//select s/n spare 4
-$(document.getElementById("pd_sp4")).ready(function(){
-     $("select#pd_sp4").change(function(){ $.get("list_sn_spare.php",{ pd_sp4:$(this).val() },
-		 function(data) { $("select#sn_sp4").html(data);  });
-      }); 
-});
-//select s/n spare 5
-$(document.getElementById("pd_sp5")).ready(function(){
-     $("select#pd_sp5").change(function(){ $.get("list_sn_spare.php",{ pd_sp5:$(this).val() },
-		 function(data) { $("select#sn_sp5").html(data);  });
-      }); 
-});
-
-// Add Product Maintenance
-$(document).ready(function() {
-    var max_fields = 10;
-    var wrapper = $(".container_maintenance");
-    var add_button = $(".add_form_field");
-
-    var x = 1;
-    $(add_button).click(function(e) {
-        e.preventDefault();
-        if (x < max_fields) {
-            x++;
-            $(wrapper).append('<div><input type="text" name="mytext[]"/><a href="#" class="delete">Delete</a></div>'); //add input box
-        } else {
-            alert('You Reached the limits')
-        }
-    });
-
-    $(wrapper).on("click", ".delete", function(e) {
-        e.preventDefault();
-        $(this).parent('div').remove();
-        x--;
-    })
-}); 
-
-var r_spare = 0;
-//Add ??????????????
-function addSpare(mode) {
-
-
-			if(r_spare >= 5 && mode ==  "add"){
-				alert("เพิ่มได้สูงสุด 5 รายการ");
-				return;
-			}
-			
-			if(mode == "add"){
-
-				if(r_spare >= 1 && (document.getElementById("pd_sp"+r_spare).value == "" || document.getElementById("sn_sp"+r_spare).value == "")){
-					alert("กรุณากรอกข้อมูลก่อนคลิกถัดไป");
-					return;
-				}
-				r_spare += 1;
-
-				if(r_spare >= 5){
-					r_spare = 5;
-				}
-				//number_sp1
-				document.getElementById("number_sp"+r_spare).style.display = '';
-				//pd_sp1
-				document.getElementById("pd_sp"+r_spare).style.display = '';
-				document.getElementById("pd_sp"+r_spare).value = "";
-				//sn_sp1
-				document.getElementById("sn_sp"+r_spare).style.display = '';
-				document.getElementById("sn_sp"+r_spare).value = ""; 
-			
-			}else{
-				if(r_spare <= 0){
-					r_spare = 0;
-					return;
-				}
-				//number_sp1
-				document.getElementById("number_sp"+r_spare).style.display = 'none';
-				//pd_sp1
-				document.getElementById("pd_sp"+r_spare).style.display = 'none';
-				document.getElementById("pd_sp"+r_spare).value = "";
-				//sn_sp1
-				document.getElementById("sn_sp"+r_spare).style.display = 'none';
-				document.getElementById("sn_sp"+r_spare).value = 0;
-				if(r_spare >= 1){
-					r_spare -= 1;
-				}
-			}	
-}
-
-</script>
-</head>
-
-<style>
-.content {
-  max-width: 1200px;
-  margin-top:100px;
-  font-size: 16px; 
-  color:#666666;
-}
-
-input[type="text"] {
-  font-size: 16px;
-  padding: 1px;
-  border: 1px solid #C0C0C0;
-  color:#FF9900;
-}
-
-textarea{
-  font-size: 16px;
-  padding: 1px;
-  border: 1px solid #C0C0C0;
-}
-
-select {
-  font-size: 16px;
-  padding: 1px;
-  border: 1px solid #C0C0C0;
-}
-table, td, th {
-	  		border: 0px solid black;
- }
- tr.spaceUnder>td {
-		padding-bottom: 1em;
- }
- tr.spaceUnder05>td {
-		padding-bottom: 0.5em;
- }
- tr.spaceTop>td {
-		padding-top: 1em;
- }
-
-.ex {
-  border-radius: 10px;
-  background:#FFCCCC;
-  padding: 5px 10px 5px 10px;
-   width:max-content;
-  /*border: 3px solid #BADA55; */
-}
-
-.ex2 {
-  border-radius: 10px;
-  background:#CCFFFF;
-  padding: 5px 10px 5px 10px;
-  width:max-content;
-  /*border: 3px solid #BADA55; */
-}
-
-.btn-delete {
-  color: #fff;
-  background: #dc2626;
-  border: 1px solid #b91c1c;
-  border-radius: 4px;
-  padding: 4px 12px;
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.btn-delete:hover {
-  background: #b91c1c;
-}
-
- /* The navigation bar */
-.navbar {
-  background-color:#E9E9E9;
-  overflow: hidden;
-  position: fixed; /* Set the navbar to fixed position */
-  top: 0; /* Position the navbar at the top of the page */
-  width: 100%; /* Full width */
-}
-</style>
-<center>
-<body>
-<div class="navbar"><?php require("title-h.php"); ?></div>
-<div class="content">
-<!-- Code PHP  -->
-	
-<?php
-$part_id = $_GET['part_id'];
-
-
-$sqlPart = "SELECT * FROM part INNER JOIN production_formula ON part.[part_id] = production_formula.[part_id] WHERE  part.[part_id] = ".$part_id;
-$exePart = db_exec($connect, $sqlPart) or die("Error Query [" . $sqlPart . "]");
+$sqlPart = "SELECT * FROM part INNER JOIN production_formula ON part.[part_id] = production_formula.[part_id] WHERE part.[part_id] = " . $part_id;
+$exePart = db_exec($connect, $sqlPart) or die("Error Query");
 $resultPart = db_fetch_array($exePart);
 
-$sqlCT = "SELECT * FROM part INNER JOIN categories_product ON part.[part_categories] = categories_product.[ct_id] WHERE  part.[part_id] = ".$part_id;
-$exeCT = db_exec($connect, $sqlCT) or die("Error Query [" . $sqlCT . "]");
+$sqlCT = "SELECT * FROM part INNER JOIN categories_product ON part.[part_categories] = categories_product.[ct_id] WHERE part.[part_id] = " . $part_id;
+$exeCT = db_exec($connect, $sqlCT) or die("Error Query");
 $resultCT = db_fetch_array($exeCT);
-
-$array = array();
-$sqlSP = "SELECT * FROM product";
-$exeSP = db_exec($connect, $sqlSP) or die("Error Query [" . $sqlSP . "]");
-while ($resultSP = db_fetch_array($exeSP)) {
-    array_push($array, $resultSP['pd_name']);
-}
-$arrLength = count($array);
-	//		db_close($connect);
 
 $arrayVD = array();
 $sqlVD = "SELECT * FROM tbl_vendor ORDER BY vname ASC";
-$exeVD = db_exec($connect, $sqlVD) or die("Error Query [" . $sqlVD . "]");
+$exeVD = db_exec($connect, $sqlVD) or die("Error Query");
 while ($resultVD = db_fetch_array($exeVD)) {
-    array_push($arrayVD, $resultVD['vname']);
+    $arrayVD[] = $resultVD['vname'];
 }
-$arrLengthVD = count($arrayVD);
-//echo $arrayVD;
+
+$actorName = inventory_actor_name();
 ?>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แก้ไข Part — <?php echo $h($resultPart['part_name']); ?></title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.min.css">
+<?php require_once __DIR__ . '/inventory_ui_head.php'; ?>
+<script src="js/jquery-3.5.1.min.js"></script>
+<style>
+.pe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; }
+.pe-grid .pe-full { grid-column: 1 / -1; }
+.pe-field label { display: block; margin-bottom: 0.3rem; font-size: 0.78rem; font-weight: 600; color: var(--inv-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.pe-field input[type="text"],
+.pe-field input[type="number"],
+.pe-field input[type="date"],
+.pe-field select,
+.pe-field textarea { width: 100%; padding: 0.55rem 0.75rem; font-family: inherit; font-size: 0.95rem; color: var(--inv-text); background: #fff; border: 1px solid var(--inv-border); border-radius: 8px; transition: border-color 0.15s, box-shadow 0.15s; }
+.pe-field input:focus,
+.pe-field select:focus,
+.pe-field textarea:focus { outline: none; border-color: var(--inv-primary); box-shadow: 0 0 0 3px rgba(30,90,138,.15); }
+.pe-field textarea { resize: vertical; min-height: 3rem; }
+.pe-check { display: flex; align-items: center; gap: 0.5rem; padding-top: 1.6rem; }
+.pe-check input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--inv-accent); cursor: pointer; }
+.pe-check label { margin: 0; font-size: 0.9rem; font-weight: 500; color: var(--inv-text); text-transform: none; letter-spacing: 0; cursor: pointer; }
+.pe-actions { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; background: #f8fafc; border-top: 1px solid var(--inv-border); }
+.pe-actions__actor { font-size: 0.85rem; color: var(--inv-muted); }
+.pe-actions__actor strong { color: var(--inv-text); font-weight: 600; }
+.pe-actions__right { margin-left: auto; display: flex; gap: 0.75rem; }
+.pe-back { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--inv-muted); font-size: 0.9rem; text-decoration: none; font-weight: 500; transition: color 0.15s; }
+.pe-back:hover { color: var(--inv-primary); }
+
+.search-box-user { position: relative; }
+.search-box-user .result { position: absolute; z-index: 10; background: #fff; border: 1px solid var(--inv-border); border-radius: 8px; box-shadow: var(--inv-shadow-lg); max-height: 200px; overflow-y: auto; left: 0; right: 0; top: 100%; }
+.search-box-user .result p { margin: 0; padding: 0.5rem 0.75rem; cursor: pointer; font-size: 0.9rem; }
+.search-box-user .result p:hover { background: #f1f5f9; }
+</style>
+<script>
+function save_job(){
+  if(!document.getElementById("part_name").value){ alert("กรุณากรอกชื่อ Part"); document.getElementById("part_name").focus(); return; }
+  if(!document.getElementById("part_amount").value){ alert("กรุณากรอกจำนวน Stock"); document.getElementById("part_amount").focus(); return; }
+  if(!document.getElementById("part_min_alert").value){ alert("กรุณากรอกจำนวนขั้นต่ำ"); document.getElementById("part_min_alert").focus(); return; }
+  if(!document.getElementById("part_price").value){ alert("กรุณากรอกราคา"); document.getElementById("part_price").focus(); return; }
+  document.getElementById("form_part").submit();
+}
+
+function delete_part(){
+  var name = document.getElementById("part_name").value;
+  var id = document.getElementById("part_id").value;
+  if(!confirm("ต้องการลบ Part นี้ใช่หรือไม่?\n\nID: "+id+"\nชื่อ: "+name+"\n\nการลบไม่สามารถย้อนกลับได้")) return;
+  document.getElementById("form_part_delete").submit();
+}
+
+$(function(){
+  $(".search-box-user input[type='text']").on("keyup input",function(){
+    var v=$(this).val(), r=$(this).siblings(".result");
+    if(v.length){ $.get("search_cusname.php",{term:v},function(d){r.html(d);}); } else { r.empty(); }
+  });
+  $(document).on("click",".result p",function(){
+    $(this).parents(".search-box-user").find("input[type='text']").val($(this).text());
+    $(this).parent(".result").empty();
+  });
+});
+</script>
+</head>
+<body class="inv-app">
+<?php require "title-h.php"; ?>
+<main class="inv-main">
+  <header class="inv-page-header">
+    <a href="stock_overview.php" class="pe-back"><i class="fa fa-arrow-left"></i> กลับภาพรวม Stock</a>
+    <h1 class="inv-page-title" style="margin-top:0.5rem;">แก้ไข Part</h1>
+  </header>
 
 <form id="form_part" name="form_part" method="post" action="part_save.php">
 <input type="hidden" name="status" value="update" />
-<table id="table1" width="100%" >
-   <tr class="spaceUnder05">
-      	<td colspan="4" align="center" valign="center" ><b class="ex">รายละเอียด part</b></td>
-   </tr>
-  <tr><td><br></td></tr>
-  <tr> 
-  <td align="right" valign="center"> ชื่อ Part : </td> <td > <input type="text" name="part_name" id="part_name" value="<?=$resultPart['part_name']; ?>"> </td> 
-      <td align="right" valign="center"> Stock No. : </td>
-   <td ><input type="text" name="part_stock_no" id="part_stock_no" value="<?=$resultPart['part_stock_no']; ?>">   </td>
+<input type="hidden" name="part_id" id="part_id" value="<?php echo $h($part_id); ?>">
+<input type="hidden" name="part_by" id="part_by" value="<?php echo $h($actorName); ?>" />
 
-  </tr>
-  <tr> <td align="right" valign="center"> Product : </td> <td > <p> <input type="text" name="part_product" id="part_product" value="<?=$resultPart['pd_name']; ?>" ></p>
-				
-<?php 
-$arrayCt = array();
-$arrayCt_id = array();
-$sqlCt = "SELECT * FROM categories_product";
-$exeCt = db_exec($connect, $sqlCt) or die("Error Query [" . $sqlCt . "]");
-while ($resultCt = db_fetch_array($exeCt)) {
-    array_push($arrayCt, $resultCt['ct_name']);
-	array_push($arrayCt_id, $resultCt['ct_id']);
-}
-$arrLengthCt = count($arrayCt);
-				
-?>
-  </td> 
-  <td align="right" valign="center"> Categories : </td> <td > <p><input type="text" name="part_categories" id="part_categories" value="<?=$resultCT['ct_name']; ?>" ></p>
-  </td> 
-  </tr>
-  <tr> <td align="right" valign="center"> จำนวน Stock : </td> 
-    <td > <input type="number" name="part_amount" id="part_amount"  value="<?=$resultPart['part_amount']; ?>" > </td> 
-  <td align="right" valign="center"> รูปภาพ : </td> <td > <input type="text" name="part_image" id="part_image" value="<?=$resultPart['part_image']; ?>" > </td></tr>
-    <tr>
-    <td colspan="4" ><hr /></td>
-   </tr>
-  <tr> <td align="right" valign="center"> จำนวนขั้นต่ำ Stock : </td> 
-  <td > <input type="number" name="part_min_alert" id="part_min_alert"  value="<?=$resultPart['part_min_alert']; ?>" > </td>
-  <td align="right" valign="center"> แจ้งเตือน Line เมื่อสต็อกต่ำ : </td>
-  <td><label><input type="checkbox" name="part_line_alert" id="part_line_alert" value="1" <?php if (!empty($resultPart['part_line_alert'])) { ?> checked="checked" <?php } ?> /> เปิดใช้งาน (ส่งวันละครั้ง)</label></td>
-  </tr>
-  <tr>
-  <td align="right" valign="center"> ร้าน Vendor : </td> <td > <p><select id="part_vendor" name="part_vendor"  >
-	 			<option value="<?=$resultPart['part_vendor']; ?>" ><?=$resultPart['part_vendor']; ?></option>
-				<option value="" >-- Select --</option>
-					  <?php for ($a = 0; $a <= $arrLengthVD; $a++) { ?>
-							<option value="<?= $arrayVD[$a]; ?>"><?= $arrayVD[$a]; ?></option>
-					 <?php
-  				  } ?>
-	 			</select></p>
-  </td> 
-  <tr>
-   <tr> <td align="right" valign="center"> จำนวนซื้อ/ครั้ง : </td> 
-  <td > <input type="number" name="part_puchase_quantity" id="part_puchase_quantity"  value="<?=$resultPart['part_puchase_quantity']; ?>" > </td>
-  <td align="right" valign="center"> Link สั่งซื้อ : </td> <td > <input type="text" name="part_link" id="part_link"  value="<?=$resultPart['part_link']; ?>"> </td> </tr>
-  
-  </tr>
-  <tr>
-    <td align="right" valign="center"> ราคา : </td> <td > <input type="text" name="part_price" id="part_price"  value="<?=$resultPart['part_price']; ?>"> </td> 
-	  <td align="right" valign="center"> การจัดส่ง : </td> <td > <select class="custom-select" name="part_shipment" id="part_shipment" required>
-		<option value="<?=$resultPart['part_shipment']; ?>"><?=$resultPart['part_shipment']; ?></option>
-		<option value="ในประเทศ">ในประเทศ</option>
-		<option value="ต่างประเทศ">ต่างประเทศ</option>
-    </select></td> 
-  </tr>
-  <tr>
-      <td align="right" valign="center"> ระยะเวลาจัดส่ง (วัน) : </td> <td > <input type="number" name="part_leadtime" id="part_leadtime" value="<?=$resultPart['part_leadtime']; ?>"> </td>
-	  
-	      <td align="right" valign="center"> บริษัทขนส่ง : </td> <td > <input type="text" name="part_transport_company" id="part_transport_company" value="<?=$resultPart['part_transport_company']; ?>"> </td>
-  </tr>
-  
-  <tr>
-      <td align="right" valign="center"> ระยะเวลาใช้ (วัน) : </td> <td > <input type="number" name="part_period_use" id="part_period_use" value="<?=$resultPart['part_period_use']; ?>"> </td> 
+  <!-- ข้อมูลทั่วไป -->
+  <section class="inv-card">
+    <div class="inv-card__head"><i class="fa fa-info-circle"></i> ข้อมูลทั่วไป</div>
+    <div class="inv-card__body">
+      <div class="pe-grid">
+        <div class="pe-field">
+          <label for="part_name">ชื่อ Part</label>
+          <input type="text" name="part_name" id="part_name" value="<?php echo $h($resultPart['part_name']); ?>">
+        </div>
+        <div class="pe-field">
+          <label for="part_stock_no">Stock No.</label>
+          <input type="text" name="part_stock_no" id="part_stock_no" value="<?php echo $h($resultPart['part_stock_no']); ?>">
+        </div>
+        <div class="pe-field">
+          <label for="part_product">Product</label>
+          <input type="text" name="part_product" id="part_product" value="<?php echo $h($resultPart['pd_name']); ?>">
+        </div>
+        <div class="pe-field">
+          <label for="part_categories">Categories</label>
+          <input type="text" name="part_categories" id="part_categories" value="<?php echo $h($resultCT['ct_name']); ?>">
+        </div>
+        <div class="pe-field">
+          <label for="part_amount">จำนวน Stock</label>
+          <input type="number" name="part_amount" id="part_amount" value="<?php echo $h($resultPart['part_amount']); ?>">
+        </div>
+        <div class="pe-field">
+          <label for="part_image">รูปภาพ</label>
+          <input type="text" name="part_image" id="part_image" value="<?php echo $h($resultPart['part_image']); ?>">
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <td align="right" valign="center"> ต้องตรวจร่างก่อน : </td> <td > <input type="checkbox" name="part_check_draft" id="part_check_draft" value="Yes"  <?php if( !empty($resultPart['part_check_draft'])) { ?> checked="checked" <?php } ?> ></td>  
-  </tr>
-  <tr>
-          <td align="right" valign="center"> หมายเหตุ : </td> <td > <input type="text" name="part_remarks" id="part_remarks" value="<?=$resultPart['part_remarks']; ?>"> </td>  
-    <td align="right" valign="center"> สถานะสั่งซื้อ : </td> <td > 
-  <select class="custom-select" name="part_status_purchase" id="part_status_purchase" >
-		<option value="<?=$resultPart['part_status_purchase']; ?>"><?=$resultPart['part_status_purchase']; ?></option>
-		<option value="ยังไม่ได้สั่งซื้อ">ยังไม่ได้สั่งซื้อ</option>
-		<option value="สั่งซื้อแล้ว">สั่งซื้อแล้ว</option>
-		<option value="ยกเลิกใช้">ยกเลิกใช้</option>
-    </select></td> 
-  </tr>
-  
-  <tr> 
-<td></td><td>
-<td align="right" valign="center"> วันที่สั่งซื้อ : </td> <td ><input type="date" name="part_date_purchase" id="part_date_purchase" value="<?php echo htmlspecialchars(!empty($resultPart['part_date_purchase']) ? $resultPart['part_date_purchase'] : date('Y-m-d'), ENT_QUOTES, 'UTF-8'); ?>" /></td> 
-  </tr>
-  <tr> 
+  <!-- สต็อกและการแจ้งเตือน -->
+  <section class="inv-card">
+    <div class="inv-card__head"><i class="fa fa-bell"></i> สต็อกและการแจ้งเตือน</div>
+    <div class="inv-card__body">
+      <div class="pe-grid">
+        <div class="pe-field">
+          <label for="part_min_alert">จำนวนขั้นต่ำ Stock</label>
+          <input type="number" name="part_min_alert" id="part_min_alert" value="<?php echo $h($resultPart['part_min_alert']); ?>">
+        </div>
+        <div class="pe-check">
+          <input type="checkbox" name="part_line_alert" id="part_line_alert" value="1" <?php if (!empty($resultPart['part_line_alert'])) { ?>checked<?php } ?>>
+          <label for="part_line_alert">แจ้งเตือน Line เมื่อสต็อกต่ำ (ส่งวันละครั้ง)</label>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    
-  </tr>
-  </tr>
-  
-  <tr>
+  <!-- การสั่งซื้อ -->
+  <section class="inv-card">
+    <div class="inv-card__head"><i class="fa fa-shopping-cart"></i> การสั่งซื้อ</div>
+    <div class="inv-card__body">
+      <div class="pe-grid">
+        <div class="pe-field search-box-user">
+          <label for="part_vendor">ร้าน Vendor</label>
+          <input type="text" name="part_vendor" id="part_vendor" autocomplete="off" value="<?php echo $h($resultPart['part_vendor']); ?>">
+          <div class="result"></div>
+        </div>
+        <div class="pe-field">
+          <label for="part_puchase_quantity">จำนวนซื้อ/ครั้ง</label>
+          <input type="number" name="part_puchase_quantity" id="part_puchase_quantity" value="<?php echo $h($resultPart['part_puchase_quantity']); ?>">
+        </div>
+        <div class="pe-field">
+          <label for="part_price">ราคา</label>
+          <input type="text" name="part_price" id="part_price" value="<?php echo $h($resultPart['part_price']); ?>">
+        </div>
+        <div class="pe-field">
+          <label for="part_link">Link สั่งซื้อ</label>
+          <input type="text" name="part_link" id="part_link" value="<?php echo $h($resultPart['part_link']); ?>">
+        </div>
+        <div class="pe-field">
+          <label for="part_shipment">การจัดส่ง</label>
+          <select name="part_shipment" id="part_shipment">
+            <option value="<?php echo $h($resultPart['part_shipment']); ?>"><?php echo $h($resultPart['part_shipment']); ?></option>
+            <option value="ในประเทศ">ในประเทศ</option>
+            <option value="ต่างประเทศ">ต่างประเทศ</option>
+          </select>
+        </div>
+        <div class="pe-field">
+          <label for="part_transport_company">บริษัทขนส่ง</label>
+          <input type="text" name="part_transport_company" id="part_transport_company" value="<?php echo $h($resultPart['part_transport_company']); ?>">
+        </div>
+        <div class="pe-field">
+          <label for="part_leadtime">ระยะเวลาจัดส่ง (วัน)</label>
+          <input type="number" name="part_leadtime" id="part_leadtime" value="<?php echo $h($resultPart['part_leadtime']); ?>">
+        </div>
+        <div class="pe-field">
+          <label for="part_period_use">ระยะเวลาใช้ (วัน)</label>
+          <input type="number" name="part_period_use" id="part_period_use" value="<?php echo $h($resultPart['part_period_use']); ?>">
+        </div>
+        <div class="pe-check">
+          <input type="checkbox" name="part_check_draft" id="part_check_draft" value="Yes" <?php if (!empty($resultPart['part_check_draft'])) { ?>checked<?php } ?>>
+          <label for="part_check_draft">ต้องตรวจร่างก่อน</label>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  </tr>
-
-  <!-- add ?????????   -->
-  <tr>
-    <td colspan="4" ><hr /></td>
-   </tr>
-   <tr>
-   </tr>
-   <tr>
-    <td width="25%" align="center">
-	  </td>
-    <td width="25%">
-	
-	</td>
-    <td width="25%" align="center">
-	<!-- serial ????????? -->
-<!--	<p><select class="custom-select" name="sn_sp1" id="sn_sp1" style="display:none;  width:200px"><option value="">S/N</option></select></p>
-	<p><select class="custom-select" name="sn_sp2" id="sn_sp2" style="display:none;  width:200px"><option value="">S/N</option></select></p>
-	<p><select class="custom-select" name="sn_sp3" id="sn_sp3" style="display:none;  width:200px"><option value="">S/N</option></select></p>
-	<p><select class="custom-select" name="sn_sp4" id="sn_sp4" style="display:none;  width:200px"><option value="">S/N</option></select></p>
-	<p><select class="custom-select" name="sn_sp5" id="sn_sp5" style="display:none;  width:200px"><option value="">S/N</option></select></p>  -->
-	</td>
-    <td width="25%"></td>
-  </tr>
-  <tr>
-  <td align="right" valign="center"> ผู้บันทึก : </td>
-  <td>
-    <input type="hidden" name="part_by" id="part_by" value="<?= htmlspecialchars(inventory_actor_name(), ENT_QUOTES, 'UTF-8'); ?>" />
-    <strong><?= htmlspecialchars(inventory_actor_name() !== '' ? inventory_actor_name() : '— ไม่พบชื่อจาก session —', ENT_QUOTES, 'UTF-8'); ?></strong>
-    <input type="hidden" name="part_id" id="part_id" value="<?= htmlspecialchars((string) $_GET['part_id'], ENT_QUOTES, 'UTF-8'); ?>">
-  </td>
-  <td align="center" valign="center">
-    <button type="button" class="btn-delete" onclick="delete_part();"><i class="fa fa-trash"></i> DELETE</button>
-  </td>
-  <td align="right" valign="center">
-    <button type="button" onclick="save_job();"><i class="fa fa-save"></i> SAVE</button>
-  </td>
-  </tr>
-
-</table>
-<br />
-<div align="center"></div>
-<div align="center"></div>
+  <!-- สถานะและหมายเหตุ -->
+  <section class="inv-card">
+    <div class="inv-card__head"><i class="fa fa-clipboard"></i> สถานะและหมายเหตุ</div>
+    <div class="inv-card__body">
+      <div class="pe-grid">
+        <div class="pe-field">
+          <label for="part_status_purchase">สถานะสั่งซื้อ</label>
+          <select name="part_status_purchase" id="part_status_purchase">
+            <option value="<?php echo $h($resultPart['part_status_purchase']); ?>"><?php echo $h($resultPart['part_status_purchase']); ?></option>
+            <option value="ยังไม่ได้สั่งซื้อ">ยังไม่ได้สั่งซื้อ</option>
+            <option value="สั่งซื้อแล้ว">สั่งซื้อแล้ว</option>
+            <option value="ยกเลิกใช้">ยกเลิกใช้</option>
+          </select>
+        </div>
+        <div class="pe-field">
+          <label for="part_date_purchase">วันที่สั่งซื้อ</label>
+          <input type="date" name="part_date_purchase" id="part_date_purchase" value="<?php echo $h(!empty($resultPart['part_date_purchase']) ? $resultPart['part_date_purchase'] : date('Y-m-d')); ?>">
+        </div>
+        <div class="pe-field pe-full">
+          <label for="part_remarks">หมายเหตุ</label>
+          <textarea name="part_remarks" id="part_remarks" rows="2"><?php echo $h($resultPart['part_remarks']); ?></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="pe-actions">
+      <span class="pe-actions__actor"><i class="fa fa-user"></i> ผู้บันทึก: <strong><?php echo $h($actorName !== '' ? $actorName : '—'); ?></strong></span>
+      <div class="pe-actions__right">
+        <button type="button" class="inv-btn inv-btn--danger" onclick="delete_part();"><i class="fa fa-trash"></i> ลบ</button>
+        <button type="button" class="inv-btn inv-btn--primary" onclick="save_job();"><i class="fa fa-save"></i> บันทึก</button>
+      </div>
+    </div>
+  </section>
 </form>
+
 <form id="form_part_delete" name="form_part_delete" method="post" action="part_delete.php">
-  <input type="hidden" name="part_id" value="<?= htmlspecialchars((string) $_GET['part_id'], ENT_QUOTES, 'UTF-8'); ?>">
+  <input type="hidden" name="part_id" value="<?php echo $h($part_id); ?>">
 </form>
-</div>
+</main>
 </body>
-</center>
 </html>
-

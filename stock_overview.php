@@ -67,6 +67,7 @@ $getData = isset($_GET['product']) ? trim((string) $_GET['product']) : '';
 $getStatus = isset($_GET['part_status']) ? trim((string) $_GET['part_status']) : '';
 $getStockFilter = isset($_GET['stock_filter']) ? trim((string) $_GET['stock_filter']) : '';
 $getSeverityFilter = isset($_GET['severity_filter']) ? trim((string) $_GET['severity_filter']) : '';
+$getVendorFilter = isset($_GET['vendor']) ? trim((string) $_GET['vendor']) : '';
 $getDataSql = ($getData !== '' && $getData !== 'All') ? (int) $getData : 0;
 $getStatusSql = db_escape($connect, $getStatus);
 $filterLowStock = ($getStockFilter === $stockFilterLow);
@@ -96,6 +97,9 @@ if ($filterLowStock) {
 } elseif ($filterNegativeStock) {
     $where[] = 'part.[part_amount] < 0';
 }
+if ($getVendorFilter !== '') {
+    $where[] = "part.[part_vendor]='" . db_escape($connect, $getVendorFilter) . "'";
+}
 if ($getSeverityFilter === $severityFilterEmpty) {
     $where[] = 'part.[part_amount] <= 0';
 } elseif ($getSeverityFilter === $severityFilterCritical) {
@@ -115,6 +119,14 @@ $array = array('All'); $array2 = array('All');
 $exeSP = db_exec($connect, 'SELECT * FROM categories_product') or die('Error categories_product');
 while ($resultSP = db_fetch_array($exeSP)) { $array[] = $resultSP['ct_name']; $array2[] = $resultSP['ct_id']; }
 $arrLength = count($array);
+
+$vendorList = array();
+$exeVendor = db_exec($connect, 'SELECT DISTINCT part_vendor FROM part WHERE part_vendor IS NOT NULL AND part_vendor <> \'\' ORDER BY part_vendor ASC');
+if ($exeVendor) {
+    while ($rowV = db_fetch_array($exeVendor)) {
+        $vendorList[] = (string) $rowV['part_vendor'];
+    }
+}
 
 $statusKnownOrder = array($statusNormal, $statusReached, $statusNotYet, 'ยังไม่ได้สั่งซื้อ', 'สั่งซื้อแล้ว', 'ยกเลิกใช้');
 $statusFromDb = array();
@@ -298,16 +310,19 @@ function invBuildFilterUrl(overrides){
   var sEl=document.getElementById("part_status");
   var fEl=document.getElementById("stock_filter");
   var vEl=document.getElementById("severity_filter");
+  var vnEl=document.getElementById("vendor_filter");
   var p=pEl?pEl.value:"";
   if(p==="All"){p="";}
   var s=overrides.part_status!==undefined?(overrides.part_status||""):(sEl?sEl.value:"");
   var f=overrides.stock_filter!==undefined?(overrides.stock_filter||""):(fEl?fEl.value:"");
   var v=overrides.severity_filter!==undefined?(overrides.severity_filter||""):(vEl?vEl.value:"");
+  var vn=overrides.vendor!==undefined?(overrides.vendor||""):(vnEl?vnEl.value:"");
   var q=[];
   if(p){q.push("product="+encodeURIComponent(p));}
   if(s){q.push("part_status="+encodeURIComponent(s));}
   if(f){q.push("stock_filter="+encodeURIComponent(f));}
   if(v){q.push("severity_filter="+encodeURIComponent(v));}
+  if(vn){q.push("vendor="+encodeURIComponent(vn));}
   return invStockPage+(q.length?"?"+q.join("&"):"");
 }
 function invApplyChartFilter(overrides){
@@ -522,6 +537,16 @@ function invInitStockDashboard(payload){
             <option value="<?php echo $h($stockFilterNegative); ?>"<?php echo $filterNegativeStock ? ' selected' : ''; ?>><?php echo $h($lblStockNegative); ?></option>
           </select>
         </div>
+        <div class="inv-field">
+          <label for="vendor_filter">Vendor</label>
+          <select class="inv-select" id="vendor_filter" name="vendor_filter">
+            <option value=""<?php echo ($getVendorFilter === '') ? ' selected' : ''; ?>><?php echo $h($lblAllOpt); ?></option>
+<?php foreach ($vendorList as $vn) {
+    $vsel = ($getVendorFilter === $vn) ? ' selected' : '';
+    echo '            <option value="' . $h($vn) . '"' . $vsel . '>' . $h($vn) . '</option>' . "\n";
+} ?>
+          </select>
+        </div>
         <div class="inv-filters__actions">
           <button type="button" class="inv-btn inv-btn--primary" onclick="sort_product();">
             <i class="fa fa-search"></i> <?php echo $h($lblBtnShow); ?>
@@ -607,6 +632,7 @@ function invInitStockDashboard(payload){
       <input type="hidden" name="part_status" value="<?php echo $h($getStatus); ?>">
       <input type="hidden" name="stock_filter" value="<?php echo $h($getStockFilter); ?>">
       <input type="hidden" name="severity_filter" value="<?php echo $h($getSeverityFilter); ?>">
+      <input type="hidden" name="vendor" value="<?php echo $h($getVendorFilter); ?>">
     <div class="inv-table-wrap inv-table-wrap--scroll-y">
       <table class="inv-table">
         <thead>
